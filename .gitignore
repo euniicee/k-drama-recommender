@@ -1,3 +1,7 @@
+# Data (not redistributed)
+*.csv
+*.mysql-notebook
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
