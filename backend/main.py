@@ -56,7 +56,7 @@ def get_dramas():
 def get_genres():
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
-    cursor.execute =("SELECT * FROM genres")
+    cursor.execute("SELECT * FROM genres")
     genres = cursor.fetchall()
     cursor.close()
     connection.close()
