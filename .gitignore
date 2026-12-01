@@ -365,3 +365,7 @@ vite.config.ts.timestamp-*
 
 # macOS
 .DS_Store
+
+# Data (not redistributed)
+*.csv
+*.mysql-notebook
