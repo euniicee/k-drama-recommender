@@ -10,6 +10,8 @@ import { useState, useEffect} from 'react';
     year: number | null;
     episodes: number | null;
     network: string | null; 
+    shared_genres?: number;
+    matched_genres?: string | null;
   }
 
   export type Genre = {
