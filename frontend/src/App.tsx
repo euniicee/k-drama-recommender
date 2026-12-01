@@ -14,12 +14,13 @@ function App() {
     }
     return JSON.parse(saved);
   });
+  const [recommendations, setRecommendations] = useState<Drama[]>([]);
 
   useEffect(() => {
     if (selectedGenre == null) {
       fetch("http://127.0.0.1:8000/dramas")
         .then((response) => response.json())
-        .then((data) => setDramas(data.dramas))
+        .then((data) => setDramas(data.dramas ?? []))
         .catch((error) => console.error("Error fetching dramas:", error));
     } else {
       fetch(
@@ -34,12 +35,26 @@ function App() {
   useEffect(() => {
     fetch("http://127.0.0.1:8000/genres")
       .then((response) => response.json())
-      .then((data) => setGenres(data.genres))
+      .then((data) => setGenres(data.genres ?? []))
       .catch((error) => console.error("Error fetching genres", error));
   }, []);
 
-  useEffect (() => {
+  useEffect(() => {
     localStorage.setItem("likedIds", JSON.stringify(likedIds));
+  }, [likedIds]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+
+    for (const id of likedIds) {
+      params.append("liked", id.toString());
+    }
+    fetch(`http://127.0.0.1:8000/recommendations?${params.toString()}`)
+      .then((response) => response.json())
+      .then((data) => setRecommendations(data.dramas ?? []))
+      .catch((error) =>
+        console.error("Error fetching recommendations:", error),
+      );
   }, [likedIds]);
 
   function toggleLike(id: number) {
@@ -59,6 +74,15 @@ function App() {
         </button>
       ))}
       {dramas.map((drama) => (
+        <DramaCard
+          key={drama.id}
+          drama={drama}
+          liked={likedIds.includes(drama.id)}
+          onLike={() => toggleLike(drama.id)}
+        />
+      ))}
+      <h2>Recommendations</h2>
+      {recommendations.map((drama) => (
         <DramaCard
           key={drama.id}
           drama={drama}
