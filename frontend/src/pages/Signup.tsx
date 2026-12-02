@@ -2,12 +2,14 @@
 import { Link } from "react-router-dom";
 import type { FormEvent } from "react";
 import logo from '../assets/logos/final_logo.svg'
+import { useNavigate } from "react-router-dom";
 
 
 function Signup() {
+  const navigate = useNavigate();
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // TODO: call POST /signup once the backend route exists
+    navigate("/get-started");
   }
   return (
     <div className="auth">
