@@ -1,7 +1,7 @@
 # MINE K-Drama Recommendation App
 
 This is a project that means a lot to me. I have been watching K-dramas since Grade 8. which was over 9-10 years ago, and I still love them as much! Watching K-dramas are my go-to activity, when I want to do something low effort but still enjoy. I don't like stressing over the next k-drama to watch, so I decided to build something to help with that.
-This is a full-stack web app that recommends Korean dramas based on the ones you like. Browse a catalogue of about 1,900 dramas, filter by genre, like the ones you've watched, and get suggestions ranked by how many genres they share with your likes.
+This is a full-stack web app that recommends Korean dramas based on the ones you like. Browse a catalogue of about 1,800 dramas, filter by genre, like the ones you've watched, and get suggestions ranked by how many genres they share with your likes.
 This is a personal learning project. It runs locally and is not deployed.
 
 <!--    App Screenshot-->

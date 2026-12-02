@@ -4,6 +4,7 @@ import DramaCard from "../DramaCard";
 import type { Genre } from "../types";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import LikedPanel from "../components/LikedPanel";
 
 function Home() {
   const [dramas, setDramas] = useState<Drama[]>([]);
@@ -18,6 +19,8 @@ function Home() {
   });
   const [recommendations, setRecommendations] = useState<Drama[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [showLiked, setShowLiked] = useState<boolean>(false);
+  const [likedDramas, setLikedDramas] = useState<Drama[]>([]);
 
   useEffect(() => {
     if (searchTerm.trim() !== "") {
@@ -74,6 +77,20 @@ function Home() {
       setLikedIds([...likedIds, id]);
     }
   }
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    for (const id of likedIds) {
+      params.append("ids", id.toString());
+    }
+    fetch(`http://127.0.0.1:8000/dramas/by-ids?${params.toString()}`)
+      .then((response) => response.json())
+      .then((data) => setLikedDramas(data.dramas ?? []))
+      .catch((error) =>
+        console.error("Error fetching recommendations:", error),
+      );
+  }, [likedIds]);
+
   return (
     <div className="app">
       <Navbar
@@ -81,7 +98,13 @@ function Home() {
         selectedGenre={selectedGenre}
         onSelectGenre={setSelectedGenre}
         likedCount={likedIds.length}
-        onOpenLiked={() => alert("Liked panel coming next")}
+        onOpenLiked={() => setShowLiked(true)}
+      />
+      <LikedPanel
+        open={showLiked}
+        dramas={likedDramas}
+        onClose={() => setShowLiked(false)}
+        onToggleLike={toggleLike}
       />
       <div className="controls">
         <input
