@@ -3,6 +3,8 @@ import type { Drama } from "../types";
 import DramaCard from "../DramaCard";
 import type { Genre } from "../types";
 import { Link } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import LikedPanel from "../components/LikedPanel";
 
 function Home() {
   const [dramas, setDramas] = useState<Drama[]>([]);
@@ -17,6 +19,8 @@ function Home() {
   });
   const [recommendations, setRecommendations] = useState<Drama[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [showLiked, setShowLiked] = useState<boolean>(false);
+  const [likedDramas, setLikedDramas] = useState<Drama[]>([]);
 
   useEffect(() => {
     if (searchTerm.trim() !== "") {
@@ -73,24 +77,45 @@ function Home() {
       setLikedIds([...likedIds, id]);
     }
   }
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    for (const id of likedIds) {
+      params.append("ids", id.toString());
+    }
+    fetch(`http://127.0.0.1:8000/dramas/by-ids?${params.toString()}`)
+      .then((response) => response.json())
+      .then((data) => setLikedDramas(data.dramas ?? []))
+      .catch((error) =>
+        console.error("Error fetching recommendations:", error),
+      );
+  }, [likedIds]);
+
   return (
     <div className="app">
-      <p>Liked: {likedIds.join(",")}</p>
-
+      <Navbar
+        genres={genres}
+        selectedGenre={selectedGenre}
+        onSelectGenre={setSelectedGenre}
+        likedCount={likedIds.length}
+        onOpenLiked={() => setShowLiked(true)}
+      />
+      <LikedPanel
+        open={showLiked}
+        dramas={likedDramas}
+        onClose={() => setShowLiked(false)}
+        onToggleLike={toggleLike}
+      />
       <div className="controls">
         <input
+          className="search"
           placeholder="Search dramas..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-      <button onClick={() => setSelectedGenre(null)}>All</button>
-        {genres.map((genre) => (
-          <button key={genre.id} onClick={() => setSelectedGenre(genre.name)}>
-            {genre.name}
-          </button>
-        ))}
       </div>
 
+      <h2>Browse</h2>
       <div className="grid">
         {dramas.map((drama) => (
           <DramaCard
@@ -103,7 +128,7 @@ function Home() {
       </div>
 
       <h2>Recommendations</h2>
-      
+
       <div className="grid">
         {recommendations.map((drama) => (
           <DramaCard
