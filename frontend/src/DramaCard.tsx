@@ -8,7 +8,7 @@ type DramaCardProps = {
 
 function DramaCard({ drama, liked, onLike }: DramaCardProps) {
   return (
-    <div>
+    <div className="drama-card">
       <h3>{drama.name}</h3>
       <p>{drama.year ?? "Year unknown"}</p>
       <p>{drama.rating ?? "rating unknown"}</p>

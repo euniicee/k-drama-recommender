@@ -1,0 +1,181 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Poppins:wght@600;700;800&display=swap");
+
+.root {
+  --pink: #d6589a;
+  --pink-deep: #a8407a;
+  --pink-soft: #fbd9e8;
+  --yellow: #f7e08a;
+  --plum: #3b1d2e;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--plum);
+  background: linear-gradient(160deg, #fff1f7 0%, #fbd9e8 45%, #f3b6d3 100%)
+    fixed;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.drama-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.dramacard:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-size: 1.05em;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.controls button {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+
+.landing {
+  max-width: 680px;
+  margin: 48px auto;
+  padding: 48px 32px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 28px;
+  box-shadow: 0 20px 50px rgba(168, 64, 122, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.landing-logo {
+  width: 130px;
+  height: auto;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 10px 18px rgba(168, 64, 122, 0.45));
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.landing h1 {
+  font-family: "Poppins", sans-serif;
+  font-size: 3.5rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  margin: 8px 0;
+  background: linear-gradient(90deg, var(--pink-deep), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.tagline {
+  font-family: "Poppins", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--pink-deep);
+  margin: 0 0 32px;
+}
+
+.landing-about {
+  text-align: center;
+}
+
+.landing-about p {
+  max-width: 560px;
+  margin: 0 auto 18px;
+  padding-left: 0;
+  border-left: none;
+}
+
+.tagline::after {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 4px;
+  margin: 16px auto 0;
+  border-radius: 4px;
+  background: var(--yellow);
+}
+
+.landing-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.landing-buttons .btn.primary {
+  background-color: black;
+  background-image: linear-gradient(135deg, var(--pink), var(--pink-deep));
+  color: #fff;
+  border: 2px solid transparent;
+  box-shadow: 0 8px 20px rgba(214, 88, 154, 0.45);
+}
+
+
+.btn {
+  display: inline-block;
+  padding: 14px 34px;
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--pink-deep);
+  background: #fff;
+  border: 2px solid var(--pink);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(214, 88, 154, 0.3);
+}
+
+
+@media (max-width: 480px) {
+  .landing {
+    margin: 16px;
+    padding: 32px 20px;
+  }
+  .landing h1 {
+    font-size: 2.5rem;
+  }
+  .landing-buttons {
+    flex-direction: column;
+  }
+}
