@@ -115,6 +115,17 @@ function Home() {
         />
       </div>
 
+      <h2>{likedIds.length > 0 ? "Recommended for you" : "Top rated"}</h2>
+      <div className="grid row">
+        {recommendations.map((drama) => (
+          <DramaCard
+            key={drama.id}
+            drama={drama}
+            liked={likedIds.includes(drama.id)}
+            onLike={() => toggleLike(drama.id)}
+          />
+        ))}
+      </div>
       <h2>Browse</h2>
       <div className="grid">
         {dramas.map((drama) => (
@@ -126,20 +137,6 @@ function Home() {
           />
         ))}
       </div>
-
-      <h2>Recommendations</h2>
-
-      <div className="grid">
-        {recommendations.map((drama) => (
-          <DramaCard
-            key={drama.id}
-            drama={drama}
-            liked={likedIds.includes(drama.id)}
-            onLike={() => toggleLike(drama.id)}
-          />
-        ))}
-      </div>
-      <Link to="/login">Logout</Link>
     </div>
   );
 }
