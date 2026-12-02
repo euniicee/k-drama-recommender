@@ -15,9 +15,16 @@ function App() {
     return JSON.parse(saved);
   });
   const [recommendations, setRecommendations] = useState<Drama[]>([]);
+  const [searchTerm, setSearchTerm] = useState<string>("");
 
   useEffect(() => {
-    if (selectedGenre == null) {
+    if (searchTerm.trim() !== "") {
+      fetch(`http://127.0.0.1:8000/dramas/search?q=${encodeURIComponent(searchTerm)}`)
+        .then((response) => response.json())
+        .then((data) => setDramas(data.dramas ?? []))
+        .catch((error) => console.error("Error fetching dramas:", error));
+    }
+    else if (selectedGenre == null) {
       fetch("http://127.0.0.1:8000/dramas")
         .then((response) => response.json())
         .then((data) => setDramas(data.dramas ?? []))
@@ -27,10 +34,10 @@ function App() {
         `http://127.0.0.1:8000/dramas/by-genre?genre=${encodeURIComponent(selectedGenre)}`,
       )
         .then((response) => response.json())
-        .then((data) => setDramas(data.dramas))
+        .then((data) => setDramas(data.dramas ?? []))
         .catch((error) => console.error("Error fetching dramas", error));
     }
-  }, [selectedGenre]);
+  }, [selectedGenre, searchTerm]);
 
   useEffect(() => {
     fetch("http://127.0.0.1:8000/genres")
@@ -67,6 +74,7 @@ function App() {
   return (
     <div>
       <p>Liked: {likedIds.join(",")}</p>
+      <input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
       <button onClick={() => setSelectedGenre(null)}>All</button>
       {genres.map((genre) => (
         <button key={genre.id} onClick={() => setSelectedGenre(genre.name)}>

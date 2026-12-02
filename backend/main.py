@@ -45,7 +45,7 @@ def get_connection():
 def get_dramas():
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM dramas LIMIT 20")
+    cursor.execute("SELECT * FROM dramas ORDER BY year DESC LIMIT 20")
     dramas = cursor.fetchall()
     cursor.close()
     connection.close()
@@ -67,12 +67,23 @@ def get_genres():
 def get_dramas_by_genre(genre: str):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
-    cursor.execute("SELECT d.* FROM dramas d JOIN drama_genres dg ON d.id = dg.drama_id JOIN genres g ON dg.genre_id = g.id WHERE g.name = %s ORDER BY d.rating DESC", (genre,))
+    cursor.execute("SELECT d.* FROM dramas d JOIN drama_genres dg ON d.id = dg.drama_id JOIN genres g ON dg.genre_id = g.id WHERE g.name = %s ORDER BY d.year DESC,d.rating DESC", (genre,))
     dramas = cursor.fetchall()
     cursor.close()
     connection.close()
     return {"dramas": dramas}
-    
+
+# Define an API endpoint to search for dramas by name from the database
+@app.get("/dramas/search")
+def search_dramas(q: str):
+    connection = get_connection()
+    cursor = connection.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM dramas WHERE name LIKE %s ORDER BY year DESC LIMIT 50", (f"%{q}%",))
+    dramas = cursor.fetchall()
+    cursor.close()
+    connection.close()
+    return {"dramas": dramas}
+  
 # Define an API endpoint to retrieve a specific drama by its ID from the database    
 @app.get("/dramas/{drama_id}")
 def get_drama_by_id(drama_id: int):
@@ -105,7 +116,7 @@ def get_recommendations(liked: list[int] = Query([])):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
     if not liked:
-        cursor.execute('SELECT * FROM dramas ORDER BY rating DESC LIMIT 10')
+        cursor.execute('SELECT * FROM dramas ORDER BY viewership_rate DESC LIMIT 10')
         recommendations = cursor.fetchall()
         cursor.close()
         connection.close()
@@ -116,3 +127,4 @@ def get_recommendations(liked: list[int] = Query([])):
     cursor.close()
     connection.close()
     return {"dramas": recommendations}
+
