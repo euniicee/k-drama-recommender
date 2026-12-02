@@ -3,6 +3,7 @@ import type { Drama } from "../types";
 import DramaCard from "../DramaCard";
 import type { Genre } from "../types";
 import { Link } from "react-router-dom";
+import Navbar from "../components/Navbar";
 
 function Home() {
   const [dramas, setDramas] = useState<Drama[]>([]);
@@ -75,22 +76,23 @@ function Home() {
   }
   return (
     <div className="app">
-      <p>Liked: {likedIds.join(",")}</p>
-
+      <Navbar
+        genres={genres}
+        selectedGenre={selectedGenre}
+        onSelectGenre={setSelectedGenre}
+        likedCount={likedIds.length}
+        onOpenLiked={() => alert("Liked panel coming next")}
+      />
       <div className="controls">
         <input
+          className="search"
           placeholder="Search dramas..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-      <button onClick={() => setSelectedGenre(null)}>All</button>
-        {genres.map((genre) => (
-          <button key={genre.id} onClick={() => setSelectedGenre(genre.name)}>
-            {genre.name}
-          </button>
-        ))}
       </div>
 
+      <h2>Browse</h2>
       <div className="grid">
         {dramas.map((drama) => (
           <DramaCard
@@ -103,7 +105,7 @@ function Home() {
       </div>
 
       <h2>Recommendations</h2>
-      
+
       <div className="grid">
         {recommendations.map((drama) => (
           <DramaCard
