@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import type { Drama } from "../types";
 import DramaCard from "../DramaCard";
 import type { Genre } from "../types";
-import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import LikedPanel from "../components/LikedPanel";
 import { useLikes } from "../useLikes";
@@ -57,12 +56,19 @@ function Home() {
   }, [selectedGenre, searchTerm, reloadKey]);
 
   useEffect(() => {
+  fetch(`${API_URL}/genres`)
+    .then((response) => response.json())
+    .then((data) => setGenres(data.genres ?? []))
+    .catch((error) => console.error("Error fetching genres", error));
+}, []);
+
+  useEffect(() => {
     const params = new URLSearchParams();
 
     for (const id of likedIds) {
       params.append("liked", id.toString());
     }
-    fetch(`http://127.0.0.1:8000/recommendations?${params.toString()}`)
+    fetch(`${API_URL}/recommendations?${params.toString()}`)
       .then((response) => response.json())
       .then((data) => setRecommendations(data.dramas ?? []))
       .catch((error) =>
@@ -75,7 +81,7 @@ function Home() {
     for (const id of likedIds) {
       params.append("ids", id.toString());
     }
-    fetch(`http://127.0.0.1:8000/dramas/by-ids?${params.toString()}`)
+    fetch(`${API_URL}/dramas/by-ids?${params.toString()}`)
       .then((response) => response.json())
       .then((data) => setLikedDramas(data.dramas ?? []))
       .catch((error) =>

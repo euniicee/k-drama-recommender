@@ -1,4 +1,3 @@
-import fastapi
 from fastapi import FastAPI, HTTPException, Query, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
@@ -7,6 +6,7 @@ from pydantic import BaseModel, EmailStr, Field
 from auth import hash_password, verify_password, create_token, read_token
 import os
 import mysql.connector
+import certifi
 
 security = HTTPBearer()
 
@@ -26,22 +26,14 @@ load_dotenv()
 
 # Define allowed origins for CORS
 origins = [
-    "http://127.0.0.1:5173",
-    "http://localhost:5173",
+    o.strip()
+    for o in os.getenv(
+        "ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(",")
 ]
 
 # Initialize FastAPI app
-app = fastapi.FastAPI()
-
-
-def get_current_user_id(
-    creds: HTTPAuthorizationCredentials = Depends(security),
-) -> int:
-    user_id = read_token(creds.credentials)
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
-    return user_id
-
+app = FastAPI()
 
 # Add CORS middleware to allow cross-origin requests
 app.add_middleware(
@@ -51,6 +43,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Define a dependency to get the current user ID from the JWT token
+def get_current_user_id(
+    creds: HTTPAuthorizationCredentials = Depends(security),
+) -> int:
+    user_id = read_token(creds.credentials)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    return user_id
 
 # Define a function to establish a connection to the MySQL database
 @app.get("/")
@@ -60,14 +60,17 @@ def read_root():
 
 # Define a function to establish a connection to the MySQL database
 def get_connection():
-    connection = mysql.connector.connect(
+    options = dict(
         host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT", "3306")),
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
         database=os.getenv("DB_NAME"),
     )
-    return connection
-
+    if os.getenv("DB_SSL") == "true":
+        options["ssl_ca"] = certifi.where()
+        options["ssl_verify_cert"] = True
+    return mysql.connector.connect(**options)
 
 # Define API endpoints for retrieving dramas, genres, and recommendations
 @app.get("/dramas")
