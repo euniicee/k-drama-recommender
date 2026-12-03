@@ -1,6 +1,4 @@
-import { useState, useEffect} from 'react';
-
- export type Drama = {
+export type Drama = {
     id: number;
     name: string;
     rating: number | null;
