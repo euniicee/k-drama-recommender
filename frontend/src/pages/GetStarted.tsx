@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import DramaCard from "../DramaCard";
 import logo from "../assets/logos/final_logo.svg";
 import type { Drama } from "../types";
+import { useLikes } from "../useLikes";
+import { API_URL } from "../api";
 
 const MIN_PICKS = 3;
 
@@ -24,29 +26,15 @@ const steps = [
 function GetStarted() {
   const navigate = useNavigate();
   const [dramas, setDramas] = useState<Drama[]>([]);
-  const [likedIds, setLikedIds] = useState<number[]>(() => {
-    const saved = localStorage.getItem("likedIds");
-    return saved === null ? [] : JSON.parse(saved);
-  });
+  const { likedIds, toggleLike } = useLikes();
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/recommendations")
-      .then((response) => response.json())
-      .then((data) => setDramas(data.dramas ?? []))
-      .catch((error) => console.error("Error fetching dramas:", error));
-  }, []);
+  fetch(`${API_URL}/recommendations`)
+    .then((response) => response.json())
+    .then((data) => setDramas(data.dramas ?? []))
+    .catch((error) => console.error("Error fetching dramas:", error));
+}, []);
 
-  useEffect(() => {
-    localStorage.setItem("likedIds", JSON.stringify(likedIds));
-  }, [likedIds]);
-
-  function toggleLike(id: number) {
-    if (likedIds.includes(id)) {
-      setLikedIds(likedIds.filter((x) => x !== id));
-    } else {
-      setLikedIds([...likedIds, id]);
-    }
-  }
 
   const remaining = Math.max(0, MIN_PICKS - likedIds.length);
 

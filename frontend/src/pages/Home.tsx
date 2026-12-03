@@ -5,22 +5,17 @@ import type { Genre } from "../types";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import LikedPanel from "../components/LikedPanel";
+import { useLikes } from "../useLikes";
 
 function Home() {
   const [dramas, setDramas] = useState<Drama[]>([]);
   const [genres, setGenres] = useState<Genre[]>([]);
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
-  const [likedIds, setLikedIds] = useState<number[]>(() => {
-    const saved = localStorage.getItem("likedIds");
-    if (saved === null) {
-      return [];
-    }
-    return JSON.parse(saved);
-  });
   const [recommendations, setRecommendations] = useState<Drama[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [showLiked, setShowLiked] = useState<boolean>(false);
   const [likedDramas, setLikedDramas] = useState<Drama[]>([]);
+  const { likedIds, toggleLike } = useLikes();
 
   useEffect(() => {
     if (searchTerm.trim() !== "") {
@@ -46,17 +41,6 @@ function Home() {
   }, [selectedGenre, searchTerm]);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/genres")
-      .then((response) => response.json())
-      .then((data) => setGenres(data.genres ?? []))
-      .catch((error) => console.error("Error fetching genres", error));
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem("likedIds", JSON.stringify(likedIds));
-  }, [likedIds]);
-
-  useEffect(() => {
     const params = new URLSearchParams();
 
     for (const id of likedIds) {
@@ -69,14 +53,6 @@ function Home() {
         console.error("Error fetching recommendations:", error),
       );
   }, [likedIds]);
-
-  function toggleLike(id: number) {
-    if (likedIds.includes(id)) {
-      setLikedIds(likedIds.filter((x) => x !== id));
-    } else {
-      setLikedIds([...likedIds, id]);
-    }
-  }
 
   useEffect(() => {
     const params = new URLSearchParams();

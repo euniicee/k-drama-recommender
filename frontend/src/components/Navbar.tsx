@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../assets/logos/final_logo.svg";
 import type { Genre } from "../types";
 
@@ -17,6 +17,12 @@ function Navbar({
   likedCount,
   onOpenLiked,
 }: NavbarProps) {
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    navigate("/");
+  }
   return (
     <header className="topbar">
       <Link to="/home" className="topbar-brand">
@@ -52,7 +58,7 @@ function Navbar({
             <button disabled title="Available once accounts are built">
               Change password
             </button>
-            <Link to="/">Log out</Link>
+            <button onClick={handleLogout}>Log out</button>
           </div>
         </details>
       </div>
