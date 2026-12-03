@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import LikedPanel from "../components/LikedPanel";
 import { useLikes } from "../useLikes";
+import { API_URL } from "../api";
 
 function Home() {
   const [dramas, setDramas] = useState<Drama[]>([]);
@@ -16,29 +17,44 @@ function Home() {
   const [showLiked, setShowLiked] = useState<boolean>(false);
   const [likedDramas, setLikedDramas] = useState<Drama[]>([]);
   const { likedIds, toggleLike } = useLikes();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
+    let url = `${API_URL}/dramas`;
     if (searchTerm.trim() !== "") {
-      fetch(
-        `http://127.0.0.1:8000/dramas/search?q=${encodeURIComponent(searchTerm)}`,
-      )
-        .then((response) => response.json())
-        .then((data) => setDramas(data.dramas ?? []))
-        .catch((error) => console.error("Error fetching dramas:", error));
-    } else if (selectedGenre == null) {
-      fetch("http://127.0.0.1:8000/dramas")
-        .then((response) => response.json())
-        .then((data) => setDramas(data.dramas ?? []))
-        .catch((error) => console.error("Error fetching dramas:", error));
-    } else {
-      fetch(
-        `http://127.0.0.1:8000/dramas/by-genre?genre=${encodeURIComponent(selectedGenre)}`,
-      )
-        .then((response) => response.json())
-        .then((data) => setDramas(data.dramas ?? []))
-        .catch((error) => console.error("Error fetching dramas", error));
+      url = `${API_URL}/dramas/search?q=${encodeURIComponent(searchTerm)}`;
+    } else if (selectedGenre !== null) {
+      url = `${API_URL}/dramas/by-genre?genre=${encodeURIComponent(selectedGenre)}`;
     }
-  }, [selectedGenre, searchTerm]);
+
+    setLoading(true);
+    setError("");
+
+    fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error("Request failed");
+        return response.json();
+      })
+      .then((data) => {
+        if (!cancelled) setDramas(data.dramas ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setError("Couldn't load dramas. Check that the API is running.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedGenre, searchTerm, reloadKey]);
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -103,16 +119,35 @@ function Home() {
         ))}
       </div>
       <h2>Browse</h2>
-      <div className="grid">
-        {dramas.map((drama) => (
-          <DramaCard
-            key={drama.id}
-            drama={drama}
-            liked={likedIds.includes(drama.id)}
-            onLike={() => toggleLike(drama.id)}
-          />
-        ))}
-      </div>
+      {error ? (
+        <div className="status status-error">
+          <p>{error}</p>
+          <button className="chip" onClick={() => setReloadKey((k) => k + 1)}>
+            Try again
+          </button>
+        </div>
+      ) : loading ? (
+        <div className="grid">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="skeleton-card" />
+          ))}
+        </div>
+      ) : dramas.length === 0 ? (
+        <p className="status">
+          No dramas found. Try a different search or genre.
+        </p>
+      ) : (
+        <div className="grid">
+          {dramas.map((drama) => (
+            <DramaCard
+              key={drama.id}
+              drama={drama}
+              liked={likedIds.includes(drama.id)}
+              onLike={() => toggleLike(drama.id)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
