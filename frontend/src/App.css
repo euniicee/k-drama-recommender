@@ -785,3 +785,19 @@ body {
   flex: 0 0 200px;
   scroll-snap-align: start;
 }
+
+.auth-error {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: left;
+  color: #a3262b;
+  background: #fde8e8;
+  border-radius: 12px;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
