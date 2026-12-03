@@ -8,21 +8,22 @@ This is a personal learning project. It runs locally and is not deployed.
 
 ## Features
 
-- Browse dramas with name, year, rating, and network
-- Filter the list by genre
-- Like and unlike dramas. Likes are saved in the browser (`localStorage`) and survive a refresh
-- Get recommendations based on your liked dramas, with the matching genres shown on each card
-- Falls back to the top-rated dramas when nothing is liked yet
+- **Accounts:** sign up, log in, log out, and change your password
+- **Get started:** after signing up, new users learn how the app works and pick a few dramas they've enjoyed, so recommendations work from the first visit
+- **Recommendations:** dramas that share genres with your likes, with the matching genres shown on each card. New users see the top-rated dramas
+- **Browse:** search by title or filter by genre, with loading, error, and empty states
+- **Likes:** like and unlike any drama, and view your likes in a side panel. Likes are saved to your account in MySQL, so they follow you between browsers
 
 ## Tech stack
 
-| Layer       | Tools                                         |
-| ----------- | --------------------------------------------- |
-| Frontend    | React, TypeScript, Vite                       |
-| Backend     | Python, FastAPI, Uvicorn                      |
-| Database    | MySQL                                         |
+| Layer | Tools |
+|---|---|
+| Frontend | React, TypeScript, Vite, React Router |
+| Backend | Python, FastAPI, Uvicorn |
+| Database | MySQL |
+| Authentication | JWT tokens (PyJWT), Argon2 password hashing (pwdlib) |
 | Data import | pandas, mysql-connector-python, python-dotenv |
-
+ 
 ## Data Sources
 
 I used 3 different datasets for this project, as I wanted to cover as many K-dramas possible. The data is not included in this repository. It comes from two public datasets:I
@@ -49,21 +50,37 @@ Each drama is linked to its genres through the `drama_genres` table. To recommen
 3. Counts how many of those genres each candidate matches (`shared_genres`).
 4. Sorts by that count, highest first, and uses the rating to break ties.
 5. Returns the top 20, with the matching genre names (`matched_genres`) so the UI can show why each drama was suggested.
-   If no dramas are liked, it returns the 10 highest-rated dramas instead.
+   If no dramas are liked, it returns the 10 highest-rated dramas instead. On the Home page, the frontend loads your likes from your account and sends their ids to `/recommendations`.
 
+## Security
+ 
+- Passwords are hashed with Argon2 and never stored or logged in plain text
+- Login tokens are signed JWTs that expire after 24 hours, and the signing secret lives in `.env`
+- Password length (8 to 20 characters) is checked in the browser and again on the server
+- Login returns the same error for an unknown email and a wrong password
+- All SQL uses parameterized queries, and secrets are kept out of the repo
 ## Known limitations
-
+ 
 - Recommendations use genres only. Actors are stored but not used yet.
-- Dramas that appear in both datasets under slightly different names (for example "The Legend of the Blue Sea" and "Legend of the Blue Sea") can end up as two entries.
+- Duplicate detection ignores case and a leading "The", but dramas with other spelling differences can still appear twice.
 - Dramas from the Kaggle dataset have missing director, writer, viewership rate, and episode count.
-- Likes are stored per browser. There are no user accounts.
-- The API address is hard-coded in the frontend as `http://127.0.0.1:8000`.
-
+- The 2026 dramas were generated with ChatGPT. Titles and casts were checked by hand, but genres and networks were not, and some shows have no cast listed. They have no ratings, and because missing ratings sort last, they rarely appear near the top of a recommendation list.
+- Dramas have no images. Cards use generated colours.
+- The login token is stored in the browser's `localStorage`, which is simple but can be read by any script running on the page.
+- Changing a password does not sign out existing logins. Old tokens stay valid until they expire.
+- There is no email verification or password reset.
+- The API address is set in `frontend/src/api.ts` as `http://127.0.0.1:8000`.
 ## Ideas for later
-
+ 
+- Poster images from the TMDB API, with attribution
 - Use shared actors as a second recommendation signal
-- Search by title
+- Paging or "load more" on the Browse list
 - Better duplicate detection when merging datasets
-- Loading and error states in the UI
-- User accounts, so likes follow you between devices
+- Email verification and password reset
 - Deployment
+
+
+## Credits
+ 
+Built by Eunice Oladele. Data from the sources listed above.
+ 
