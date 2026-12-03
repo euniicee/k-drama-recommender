@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../assets/logos/final_logo.svg";
 import type { Genre } from "../types";
+import { useState } from "react";
+import ChangePasswordModal from "./ChangePasswordModal";
 
 type NavbarProps = {
   genres: Genre[];
@@ -23,7 +25,10 @@ function Navbar({
     localStorage.removeItem("token");
     navigate("/");
   }
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
+    <>
     <header className="topbar">
       <Link to="/home" className="topbar-brand">
         <img src={logo} alt="MINE" className="topbar-logo" />
@@ -55,7 +60,12 @@ function Navbar({
         <details className="menu">
           <summary>Account</summary>
           <div className="menu-list">
-            <button disabled title="Available once accounts are built">
+            <button
+              onClick={(e) => {
+                e.currentTarget.closest("details")?.removeAttribute("open");
+                setShowPassword(true);
+              }}
+            >
               Change password
             </button>
             <button onClick={handleLogout}>Log out</button>
@@ -63,6 +73,12 @@ function Navbar({
         </details>
       </div>
     </header>
+
+    <ChangePasswordModal 
+    open={showPassword} 
+    onClose={() => setShowPassword(false)} 
+    />
+    </>
   );
 }
 export default Navbar;
