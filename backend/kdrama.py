@@ -2,6 +2,7 @@
 import pandas as pd
 import os
 import mysql.connector
+import certifi
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -84,12 +85,18 @@ dataframe.to_csv("combined_kdrama_data.csv", index=False)
 # Replace NaN values with None
 dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
 
-connection = mysql.connector.connect(
+connection_options = dict(
     host=os.getenv("DB_HOST"),
+    port=int(os.getenv("DB_PORT", "3306")),
     user=os.getenv("DB_USER"),
     password=os.getenv("DB_PASSWORD"),
     database=db_name,
+    use_pure=True,
 )
+if os.getenv("DB_SSL") == "true":
+    connection_options["ssl_ca"] = certifi.where()
+    connection_options["ssl_verify_cert"] = True
+connection = mysql.connector.connect(**connection_options)
 
 # Create a cursor object to interact with the database
 cursor = connection.cursor()
