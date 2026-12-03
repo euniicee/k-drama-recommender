@@ -2,6 +2,7 @@
 import pandas as pd
 import os
 import mysql.connector
+import certifi
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -28,13 +29,25 @@ dataframe_2.rename(columns={"Score": "Rating(Out of 10)"}, inplace=True)
 dataframe_2.rename(columns={"Episode": "No of Episodes"}, inplace=True)
 dataframe_2.rename(columns={"Main Cast": "Actors"}, inplace=True)
 
+# Replace semicolons with commas in the "Actors" column of dataframe_3
+dataframe_3["Actors"] = dataframe_3["Actors"].str.replace(";", ", ")
+
 # Concatenate the two dataframes
 dataframe = pd.concat([dataframe_1, dataframe_2, dataframe_3], ignore_index=True)
 
-# Remove duplicates based on the 'Drama Name' column
-dataframe.drop_duplicates(subset=["Drama Name"], inplace=True)
+# 1. Make the cleaned-up name column
+dataframe["name_key"] = (
+    dataframe["Drama Name"]
+    .str.lower()
+    .str.strip()
+    .str.replace(r"^the\s+", "", regex=True)
+)
 
-print(len(dataframe))
+# 3. Remove the duplicates
+dataframe.drop_duplicates(subset=["name_key"], inplace=True)
+
+# 4. Remove the helper column
+dataframe.drop(columns=["name_key"], inplace=True)
 
 # Split the Genre column into a list of genres
 dataframe["Genre"] = dataframe["Genre"].str.split(",")
@@ -57,17 +70,14 @@ dataframe["Actors"] = dataframe["Actors"].str.split(",")
 dataframe["Actors"] = dataframe["Actors"].apply(stripitems)
 
 dataframe["No of Episodes"] = (
-    dataframe["No of Episodes"].astype(str).str.replace("Episodes", "").str.strip()
+    dataframe["No of Episodes"]
+    .astype(str)
+    .str.replace("Episodes", "", case=False, regex=True)
+    .str.strip()
 )
 dataframe["No of Episodes"] = pd.to_numeric(
     dataframe["No of Episodes"], errors="coerce"
 )
-print(dataframe["Actors"].head(10))
-
-print(dataframe_2.columns)
-
-print(dataframe.head(20))
-print(dataframe_2.columns)
 
 # Save the combined dataframe to a new CSV file
 dataframe.to_csv("combined_kdrama_data.csv", index=False)
@@ -75,12 +85,18 @@ dataframe.to_csv("combined_kdrama_data.csv", index=False)
 # Replace NaN values with None
 dataframe = dataframe.astype(object).where(pd.notnull(dataframe), None)
 
-connection = mysql.connector.connect(
+connection_options = dict(
     host=os.getenv("DB_HOST"),
+    port=int(os.getenv("DB_PORT", "3306")),
     user=os.getenv("DB_USER"),
     password=os.getenv("DB_PASSWORD"),
     database=db_name,
+    use_pure=True,
 )
+if os.getenv("DB_SSL") == "true":
+    connection_options["ssl_ca"] = certifi.where()
+    connection_options["ssl_verify_cert"] = True
+connection = mysql.connector.connect(**connection_options)
 
 # Create a cursor object to interact with the database
 cursor = connection.cursor()
@@ -119,7 +135,6 @@ for index, row in dataframe.iterrows():
             "INSERT INTO drama_genres (drama_id, genre_id) VALUES (%s, %s)",
             (drama_id, genre_id),
         )
-    
 
     # Insert actors into the actors table and create relationships in the drama_actors table
     for actor in row["Actors"]:
@@ -130,7 +145,8 @@ for index, row in dataframe.iterrows():
             actor_id = cursor.lastrowid
         else:
             actor_id = actor_id[0]
-        cursor.execute("INSERT INTO drama_actors (drama_id, actor_id) VALUES (%s, %s)",
-(drama_id, actor_id),
-    )
+        cursor.execute(
+            "INSERT INTO drama_actors (drama_id, actor_id) VALUES (%s, %s)",
+            (drama_id, actor_id),
+        )
 connection.commit()
